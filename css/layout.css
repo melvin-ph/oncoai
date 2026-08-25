@@ -365,3 +365,249 @@
     --right-panel-width: 240px;
   }
 }
+
+/* =================== Sidebar Drawer =================== */
+.ws-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 500;
+  animation: fadeIn 0.15s ease;
+}
+
+.ws-sidebar-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 260px;
+  height: 100vh;
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  z-index: 501;
+  display: flex;
+  flex-direction: column;
+  animation: slideInLeft 0.2s ease;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes slideInLeft {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(0); }
+}
+
+.ws-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--border);
+  min-height: var(--header-height);
+}
+
+.ws-sidebar-title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.ws-sidebar-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3);
+  overflow-y: auto;
+}
+
+.ws-sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+  border: 1px solid transparent;
+}
+
+.ws-sidebar-item:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.ws-sidebar-item.active {
+  color: var(--text-accent);
+  background: var(--bg-active);
+  border-color: var(--border-active);
+}
+
+.ws-sidebar-item .sidebar-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.ws-sidebar-item .sidebar-label {
+  flex: 1;
+}
+
+.ws-sidebar-item .sidebar-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent-subtle);
+  color: var(--text-accent);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
+}
+
+.ws-sidebar-footer {
+  padding: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.ws-sidebar-footer .user-profile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.ws-sidebar-footer .user-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--accent-subtle);
+  color: var(--text-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  flex-shrink: 0;
+}
+
+.ws-sidebar-footer .user-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ws-sidebar-footer .user-name {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+}
+
+.ws-sidebar-footer .user-role {
+  font-size: var(--fs-2xs);
+  color: var(--text-dim);
+}
+
+/* =================== Modal =================== */
+.ws-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 600;
+  animation: fadeIn 0.15s ease;
+}
+
+.ws-modal {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-panel);
+  border-radius: var(--radius-lg);
+  width: 480px;
+  max-width: 90vw;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 16px 64px rgba(0, 0, 0, 0.6);
+  animation: fadeInUp 0.2s ease;
+}
+
+.ws-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.ws-modal-body {
+  padding: var(--space-5);
+}
+
+.ws-report-summary-box {
+  background: var(--bg-panel-section);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+/* =================== Button Variants =================== */
+.ws-btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 10px var(--space-5);
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  transition: all var(--transition-base);
+  width: 100%;
+}
+
+.ws-btn-primary:hover {
+  background: var(--accent-dim);
+  box-shadow: 0 4px 16px rgba(99, 130, 255, 0.3);
+}
+
+.ws-btn-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 9px var(--space-4);
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-panel);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+
+.ws-btn-secondary:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+  border-color: var(--text-dim);
+}
+
+/* =================== Contour Text Color Classes =================== */
+.gtv-text { color: var(--color-gtv) !important; }
+.ptv-text { color: var(--color-ptv) !important; }
+.ctv-text { color: var(--color-ctv) !important; }
+

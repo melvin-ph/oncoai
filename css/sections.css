@@ -100,12 +100,21 @@
 .max-boundary-ring {
   stroke-dasharray: 4 3;
   stroke-width: 1.5;
-  opacity: 0;
+  opacity: 0.9;
+  fill: none;
   transition: opacity 0.3s ease;
 }
 
-.max-boundary-ring.visible {
-  opacity: 0.9;
+.max-boundary-ring.gtv {
+  stroke: var(--color-gtv);
+}
+
+.max-boundary-ring.ctv {
+  stroke: var(--color-ctv);
+}
+
+.max-boundary-ring.ptv {
+  stroke: var(--color-ptv);
 }
 
 .max-boundary-ring.hidden {
@@ -159,7 +168,8 @@
   display: block;
 }
 
-.ws-viewport .crosshair-h {
+.ws-viewport .crosshair-overlay::before {
+  content: '';
   position: absolute;
   top: 50%;
   left: 0;
@@ -168,7 +178,8 @@
   background: rgba(255, 255, 0, 0.35);
 }
 
-.ws-viewport .crosshair-v {
+.ws-viewport .crosshair-overlay::after {
+  content: '';
   position: absolute;
   left: 50%;
   top: 0;
