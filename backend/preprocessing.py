@@ -18,6 +18,8 @@ def preprocess_ct_image(image_bytes: bytes, device: torch.device) -> Tuple[Image
     # 1 & 2. Read image and convert to grayscale
     try:
         raw_pil = Image.open(io.BytesIO(image_bytes))
+        if raw_pil.format not in {"PNG", "JPEG"} or raw_pil.width * raw_pil.height > 16_000_000:
+            raise ValueError("Expected a PNG or JPEG image up to 16 megapixels.")
         original_gray_pil = raw_pil.convert("L")
     except Exception as e:
         raise ValueError(f"Invalid or corrupted image format: {e}")

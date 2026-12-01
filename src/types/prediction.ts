@@ -47,7 +47,7 @@ export interface PredictionResult {
 }
 
 export interface SystemHealth {
-  status: 'ONLINE' | 'OFFLINE';
+  status: 'ONLINE' | 'STANDBY' | 'OFFLINE';
   gpu: string;
   device: string;
   model: string;

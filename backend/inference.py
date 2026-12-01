@@ -45,8 +45,6 @@ class OncoAIInferenceEngine:
             project_root / "Dataset" / "onco_ai_best_unet.pth",
             project_root / "onco_ai_best_unet.pth",
             project_root / "backend" / "onco_ai_best_unet.pth",
-            Path("c:/Users/urk24cs9067/Desktop/Projects/Onco AI/Dataset/onco_ai_best_unet.pth"),
-            Path("c:/Users/urk24cs9067/Desktop/Projects/Onco AI/onco_ai_best_unet.pth"),
         ]
 
         for p in search_locations:
@@ -75,14 +73,14 @@ class OncoAIInferenceEngine:
 
             if checkpoint_file and os.path.isfile(checkpoint_file):
                 print(f"Loading checkpoint from: {checkpoint_file}")
-                checkpoint = torch.load(checkpoint_file, map_location=self.device)
+                checkpoint = torch.load(checkpoint_file, map_location=self.device, weights_only=True)
                 
                 if isinstance(checkpoint, dict) and "model_state_dict" in checkpoint:
                     state_dict = checkpoint["model_state_dict"]
                 elif isinstance(checkpoint, dict):
                     state_dict = checkpoint
                 else:
-                    state_dict = checkpoint.state_dict()
+                    raise ValueError("Expected a checkpoint containing a state dictionary.")
 
                 model.load_state_dict(state_dict)
                 self.model_loaded = True
@@ -274,7 +272,7 @@ class OncoAIInferenceEngine:
                 "inference_time": round(inference_time_ms / 1000.0, 3),
                 "bounding_box": largest_bbox,
                 "centroid": largest_centroid,
-                "dimensions_mm": f"{round(np.sqrt(total_area_pixels) * 0.9, 1)} × {round(np.sqrt(total_area_pixels) * 0.8, 1)} mm" if detected else "N/A"
+                "dimensions_mm": None
             },
             "outputs": {
                 "mask": mask_b64,
@@ -294,10 +292,10 @@ class OncoAIInferenceEngine:
             },
             "surrounding_region": {
                 "radius_px": radius_px,
-                "status": "CLEAR" if detected else "CLEAR",
-                "local_intensity": "NORMAL",
-                "boundary": "REGULAR" if detected else "REGULAR",
-                "confidence": round(max_prob * 100, 1) if detected else 98.0,
+                "status": "INDETERMINATE",
+                "local_intensity": None,
+                "boundary": None,
+                "confidence": None,
                 "notes": f"Perilesional research visualization (radius: {radius_px}px). Requires clinical confirmation."
             },
             "disclaimer": "Research prototype only. Results are not a medical diagnosis."

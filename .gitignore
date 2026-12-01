@@ -29,3 +29,9 @@ env/
 venv/
 ENV/
 .venv/
+
+# Local research artifacts
+*.pth
+*.pt
+*.dcm
+Dataset/

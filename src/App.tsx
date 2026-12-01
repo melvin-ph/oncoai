@@ -26,7 +26,7 @@ import {
 
 export const App: React.FC = () => {
   // Mode & selection state
-  const [mode, setMode] = useState<'LIVE' | 'DEMO'>('LIVE');
+  const [mode, setMode] = useState<'LIVE' | 'DEMO'>('DEMO');
   const [selectedSample, setSelectedSample] = useState<DemoSample>(DEMO_SAMPLES[0]);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [currentCanvas, setCurrentCanvas] = useState<HTMLCanvasElement | null>(null);
@@ -38,11 +38,14 @@ export const App: React.FC = () => {
   const [opacity, setOpacity] = useState<number>(0.45);
   const [radiusPx, setRadiusPx] = useState<number>(10);
 
+  const version = useRef(0);
+  const [analysisError, setAnalysisError] = useState('');
+
   // System telemetry
   const [health, setHealth] = useState<SystemHealth>({
-    status: 'ONLINE',
-    gpu: 'NVIDIA RTX A400',
-    device: 'CUDA',
+    status: 'OFFLINE',
+    gpu: 'Unavailable',
+    device: 'Unavailable',
     model: 'U-Net CNN',
     framework: 'PyTorch',
     version: '1.0.0'
@@ -77,6 +80,7 @@ export const App: React.FC = () => {
 
   // Load a demo sample into canvas and preview
   const loadDemoSample = useCallback((sample: DemoSample, autoAnalyze: boolean = true) => {
+    setMode('DEMO');
     setSelectedSample(sample);
     setRadiusPx(sample.defaultRadius);
 
@@ -100,14 +104,17 @@ export const App: React.FC = () => {
     op: number,
     sampleRef?: DemoSample
   ) => {
+    const request = ++version.current;
+    setResult(null);
+    setAnalysisError('');
     setIsLoading(true);
     try {
       const res = await predictCT(canvasOrFile, radius, op, sampleRef);
-      setResult(res);
+      if (request === version.current) setResult(res);
     } catch (err) {
-      console.error('Inference error:', err);
+      if (request === version.current) setAnalysisError('Analysis unavailable. Check the service and model checkpoint.');
     } finally {
-      setIsLoading(false);
+      if (request === version.current) setIsLoading(false);
     }
   };
 
@@ -118,18 +125,24 @@ export const App: React.FC = () => {
 
   // Handle uploaded file
   const handleFileSelect = async (file: File) => {
-    setUploadedFile(file);
+    handleClearFile();
+    const request = version.current;
     try {
       const { canvas, dataUrl } = await uploadCTImage(file);
+      if (request !== version.current) return;
+      setUploadedFile(file);
       setCurrentCanvas(canvas);
       setPreviewUrl(dataUrl);
       setMode('LIVE');
     } catch (e) {
-      console.error('Failed to parse uploaded image', e);
+      if (request === version.current) setAnalysisError('Could not read this image.');
     }
   };
 
   const handleClearFile = () => {
+    version.current++;
+    setIsLoading(false);
+    setAnalysisError('');
     setUploadedFile(null);
     setPreviewUrl(null);
     setCurrentCanvas(null);
@@ -148,7 +161,7 @@ export const App: React.FC = () => {
   // Handle opacity change
   const handleOpacityChange = (newOpacity: number) => {
     setOpacity(newOpacity);
-    if (!currentCanvas || !result) return;
+    if (!currentCanvas || !result?.is_mock) return;
 
     // Recalculate overlay client-side smoothly
     const sample = mode === 'DEMO' ? selectedSample : undefined;
@@ -182,7 +195,7 @@ export const App: React.FC = () => {
   // Handle surrounding radius slider change
   const handleRadiusChange = (newRadius: number) => {
     setRadiusPx(newRadius);
-    if (!currentCanvas || !result) return;
+    if (!currentCanvas || !result?.is_mock) return;
 
     const sample = mode === 'DEMO' ? selectedSample : undefined;
     const hasNodule = result.prediction.has_nodule;
@@ -249,6 +262,7 @@ export const App: React.FC = () => {
           <DemoMode
             mode={mode}
             onModeChange={(m) => {
+              handleClearFile();
               setMode(m);
               if (m === 'DEMO') {
                 loadDemoSample(selectedSample, true);
@@ -264,6 +278,9 @@ export const App: React.FC = () => {
 
         {/* RIGHT MAIN WORKSPACE */}
         <section className="onco-workspace">
+          {analysisError && <p role="alert">{analysisError}</p>}
+          {result?.is_mock && <strong>Synthetic demo · illustrative values</strong>}
+          {mode === 'LIVE' && <p>Choose Analyze after changing overlay settings.</p>}
           {/* 2  ANALYSIS RESULT (Three Image Panels: Original CT, Mask, Overlay) */}
           <AnalysisWorkspace
             images={result?.images || null}

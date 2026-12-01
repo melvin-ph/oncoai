@@ -24,7 +24,7 @@ export const SystemStatus: React.FC<SystemStatusProps> = ({ health, isMockActive
           </div>
           <div className="status-item-right">
             <span className={`status-val-pill ${isOnline ? 'online' : 'standby'}`}>
-              {isOnline ? 'ONLINE' : isMockActive ? 'OFFLINE (MOCK)' : 'OFFLINE'}
+              {isOnline ? 'ONLINE' : health.status === 'STANDBY' ? 'STANDBY' : isMockActive ? 'OFFLINE (MOCK)' : 'OFFLINE'}
             </span>
           </div>
         </div>
@@ -56,7 +56,7 @@ export const SystemStatus: React.FC<SystemStatusProps> = ({ health, isMockActive
         <div className="offline-helper-notice">
           <span className="notice-icon">ℹ</span>
           <p>
-            FastAPI backend on <code>localhost:8000</code> is offline. Using local deterministic client adapter for full UI functionality.
+            Live analysis requires a reachable service with loaded weights. Synthetic demo samples are available locally.
           </p>
         </div>
       )}

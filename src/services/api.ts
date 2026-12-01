@@ -32,9 +32,9 @@ export async function checkHealth(): Promise<SystemHealth> {
       const data = await response.json();
       const latency = Math.round(performance.now() - start);
       return {
-        status: 'ONLINE',
-        gpu: data.gpu || 'NVIDIA RTX A400',
-        device: data.device || 'CUDA',
+        status: data.model_loaded === true ? 'ONLINE' : 'STANDBY',
+        gpu: data.gpu || 'Unavailable',
+        device: data.device || 'Unavailable',
         model: data.model || 'U-Net CNN',
         framework: data.framework || 'PyTorch',
         version: data.version || '1.0.0',
@@ -47,10 +47,10 @@ export async function checkHealth(): Promise<SystemHealth> {
 
   return {
     status: 'OFFLINE',
-    gpu: 'NVIDIA RTX A400 (Local Standby)',
-    device: 'CUDA / Browser WebGL',
+    gpu: 'Unavailable',
+    device: 'Unavailable',
     model: 'U-Net CNN (LIDC-IDRI)',
-    framework: 'PyTorch (Offline Mock Active)',
+    framework: 'PyTorch',
     version: '1.0.0'
   };
 }
@@ -74,71 +74,26 @@ export async function predictCT(
   opacity: number = 0.45,
   sampleRef?: DemoSample
 ): Promise<PredictionResult> {
-  // Check if real backend is available
-  try {
-    const formData = new FormData();
-    if (imageSource instanceof File) {
-      formData.append('file', imageSource);
-    } else {
-      const blob = await new Promise<Blob | null>((resolve) =>
-        imageSource.toBlob(resolve, 'image/png')
-      );
-      if (blob) {
-        formData.append('file', blob, 'ct_slice.png');
-      }
-    }
-    formData.append('radius_px', radiusPx.toString());
+  if (sampleRef) return generateClientPrediction(imageSource, radiusPx, opacity, sampleRef);
+  if (!(imageSource instanceof File)) throw new Error('Select an image to analyze.');
 
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 6000);
-
-    const res = await fetch(API_ENDPOINTS.ANALYZE, {
-      method: 'POST',
-      body: formData,
-      signal: controller.signal
-    });
-    clearTimeout(timeoutId);
-
-    if (res.ok) {
-      const data = await res.json();
-      return {
-        success: data.success ?? true,
-        prediction: {
-          max_probability: data.prediction?.max_probability ?? 0.87,
-          threshold: data.prediction?.threshold ?? 0.20,
-          min_area: data.prediction?.min_area ?? 10,
-          inference_time: data.prediction?.inference_time ?? 0.18,
-          has_nodule: data.prediction?.has_nodule ?? true,
-          area_px: data.nodule?.area ?? data.prediction?.area_px ?? 142,
-          dimensions_mm: data.prediction?.dimensions_mm ?? '12.4 × 10.8 mm'
-        },
-        images: {
-          original: data.images?.original,
-          mask: data.images?.mask,
-          overlay: data.images?.overlay,
-          surrounding_overlay: data.images?.surrounding_overlay,
-          boundary_mask: data.images?.boundary_mask
-        },
-        nodule: data.nodule || {
-          mask: data.images?.mask,
-          probability: data.prediction?.max_probability ?? 0.87,
-          area: data.prediction?.area_px ?? 142
-        },
-        surrounding_region: data.surrounding_region || {
-          radius_px: radiusPx,
-          status: 'CLEAR',
-          local_intensity: 'NORMAL',
-          boundary: 'REGULAR',
-          confidence: 91.4
-        },
-        is_mock: false
-      };
-    }
-  } catch {
-    // Fall back to Mock Adapter with realistic simulation
+  const form = new FormData();
+  form.append('file', imageSource);
+  form.append('radius_px', String(radiusPx));
+  form.append('opacity', String(opacity));
+  const response = await fetch(API_ENDPOINTS.ANALYZE, {
+    method: 'POST', body: form, signal: AbortSignal.timeout(30000)
+  });
+  if (!response.ok) throw new Error(`Inference service returned HTTP ${response.status}.`);
+  const data = await response.json();
+  if (data.success !== true || typeof data.prediction?.has_nodule !== 'boolean' ||
+      !Number.isFinite(data.prediction.max_probability) || !Number.isFinite(data.prediction.area_pixels) ||
+      !data.images?.mask || !data.images?.overlay || !data.images?.original) {
+    throw new Error('Incomplete inference response.');
   }
-
-  return generateClientPrediction(imageSource, radiusPx, opacity, sampleRef);
+  return {
+    ...data, prediction: { ...data.prediction, area_px: data.prediction.area_pixels }, is_mock: false
+  };
 }
 
 /**
@@ -148,7 +103,7 @@ function generateClientPrediction(
   imageSource: File | HTMLCanvasElement,
   radiusPx: number = 10,
   opacity: number = 0.45,
-  sampleRef?: DemoSample
+  sample: DemoSample
 ): Promise<PredictionResult> {
   return new Promise((resolve) => {
     setTimeout(async () => {
@@ -158,21 +113,6 @@ function generateClientPrediction(
       } else {
         ctCanvas = await normalizeImageFileToCanvas(imageSource);
       }
-
-      const sample = sampleRef || {
-        hasNodule: true,
-        probability: 0.87,
-        threshold: 0.20,
-        minArea: 10,
-        inferenceTime: 0.18,
-        noduleAreaPx: 142,
-        dimensionsMm: '12.4 × 10.8 mm',
-        surroundingStatus: 'CLEAR' as const,
-        boundary: 'REGULAR' as const,
-        localIntensity: 'NORMAL' as const,
-        confidence: 91.4,
-        noduleCenter: { x: 38, y: 56, r: 7.2 }
-      };
 
       const maskCanvas = generateBinaryMaskCanvas(
         128,
