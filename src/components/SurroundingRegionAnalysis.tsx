@@ -31,16 +31,16 @@ export const SurroundingRegionAnalysis: React.FC<SurroundingRegionAnalysisProps>
 
   const surroundingData = result?.surrounding_region;
   const nodule = result?.nodule || {
-    probability: result?.prediction.max_probability ?? 0.87,
-    area: result?.prediction.area_px ?? 142
+    probability: result?.prediction.max_probability,
+    area: result?.prediction.area_px
   };
   const hasNodule = result?.prediction.has_nodule ?? false;
 
   // Status mapping
-  const status = surroundingData?.status || (hasNodule ? 'CLEAR' : 'CLEAR');
-  const boundary = surroundingData?.boundary || (hasNodule ? 'REGULAR' : 'REGULAR');
-  const localIntensity = surroundingData?.local_intensity || (hasNodule ? 'NORMAL' : 'NORMAL');
-  const confidence = surroundingData?.confidence ?? (hasNodule ? 91.4 : 98.2);
+  const status = surroundingData?.status || 'INDETERMINATE';
+  const boundary = surroundingData?.boundary || 'INDETERMINATE';
+  const localIntensity = surroundingData?.local_intensity || 'INDETERMINATE';
+  const confidence = surroundingData?.confidence ?? null;
 
   const getStatusBadge = () => {
     switch (status) {
@@ -115,16 +115,16 @@ export const SurroundingRegionAnalysis: React.FC<SurroundingRegionAnalysisProps>
                 <div className="metric-mini-row">
                   <span className="mini-label">Max Probability:</span>
                   <span className="mini-val highlight-red">
-                    {nodule.probability ? nodule.probability.toFixed(2) : '0.87'}
+                    {nodule.probability?.toFixed(2) ?? 'Unavailable'}
                   </span>
                 </div>
                 <div className="metric-mini-row">
                   <span className="mini-label">Segmented Area:</span>
-                  <span className="mini-val">{nodule.area || 142} px</span>
+                  <span className="mini-val">{nodule.area ?? '—'} px</span>
                 </div>
                 <div className="metric-mini-row">
                   <span className="mini-label">Nodule Dimensions:</span>
-                  <span className="mini-val">{result.prediction.dimensions_mm || '12.4 × 10.8 mm'}</span>
+                  <span className="mini-val">{result.prediction.dimensions_mm || 'Unavailable'}</span>
                 </div>
                 <div className="triplet-subtext">
                   Segmented lesion boundary mapped by deep CNN feature maps.
@@ -194,7 +194,7 @@ export const SurroundingRegionAnalysis: React.FC<SurroundingRegionAnalysisProps>
                 </div>
                 <div className="assessment-row">
                   <span className="assess-label">Confidence:</span>
-                  <span className="meta-val cyan">{confidence.toFixed(1)}%</span>
+                  <span className="meta-val cyan">{confidence == null ? 'Unavailable' : confidence.toFixed(1) + '%'}</span>
                 </div>
               </div>
             </div>

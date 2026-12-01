@@ -49,7 +49,7 @@ export const TechnicalInformation: React.FC = () => {
     },
     {
       label: 'HARDWARE',
-      value: 'NVIDIA RTX A400',
+      value: 'CPU or CUDA',
       icon: <Cpu size={14} className="spec-icon" />
     }
   ];

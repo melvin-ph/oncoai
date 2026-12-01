@@ -20,8 +20,8 @@ app = FastAPI(
 # CORS configuration for local development
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "*"],
-    allow_credentials=True,
+    allow_origins=os.getenv("ONCO_CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(","),
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -59,10 +59,10 @@ async def health_check():
 @app.post("/predict")
 async def analyze_ct_slice(
     file: UploadFile = File(...),
-    threshold: Optional[float] = Form(0.20),
-    min_area: Optional[int] = Form(5),
-    radius_px: Optional[int] = Form(10),
-    opacity: Optional[float] = Form(0.45)
+    threshold: Optional[float] = Form(0.20, ge=0, le=1),
+    min_area: Optional[int] = Form(5, ge=1, le=16384),
+    radius_px: Optional[int] = Form(10, ge=1, le=128),
+    opacity: Optional[float] = Form(0.45, ge=0, le=1)
 ):
     """
     Main inference endpoint:
@@ -90,7 +90,9 @@ async def analyze_ct_slice(
         )
 
     try:
-        contents = await file.read()
+        contents = await file.read(8 * 1024 * 1024 + 1)
+        if len(contents) > 8 * 1024 * 1024:
+            raise HTTPException(413, "Maximum file size is 8 MiB.")
         if not contents or len(contents) == 0:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -107,12 +109,14 @@ async def analyze_ct_slice(
         )
         return JSONResponse(content=result)
 
+    except HTTPException:
+        raise
     except ValueError as ve:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(ve))
     except RuntimeError as re:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(re))
     except Exception as e:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Inference error: {str(e)}")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Inference failed.")
 
 if __name__ == "__main__":
     import uvicorn

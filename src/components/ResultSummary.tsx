@@ -50,13 +50,13 @@ export const ResultSummary: React.FC<ResultSummaryProps> = ({
               <div className="status-banner-text">
                 <div className="status-title">
                   {hasNodule
-                    ? 'SUSPICIOUS REGION LOCALIZED'
-                    : 'NO SIGNIFICANT REGION LOCALIZED'}
+                    ? 'MASK COMPONENT FOUND'
+                    : 'NO MASK COMPONENT'}
                 </div>
                 <div className="status-desc">
                   {hasNodule
-                    ? 'AI has localized a suspicious pulmonary nodule region.'
-                    : 'No focal pulmonary nodule identified above current detection threshold.'}
+                    ? 'At least one connected component meets the area threshold.'
+                    : 'No connected component meets the current threshold and area settings.'}
                 </div>
               </div>
             </div>
@@ -67,23 +67,23 @@ export const ResultSummary: React.FC<ResultSummaryProps> = ({
                 label="MAX PROBABILITY"
                 value={prediction?.max_probability ? prediction.max_probability.toFixed(2) : '0.00'}
                 variant={hasNodule ? 'accent' : 'default'}
-                sublabel={hasNodule ? 'Peak voxel confidence' : 'Below cutoff'}
+                sublabel={hasNodule ? 'Peak pixel score' : 'Below cutoff'}
               />
               <MetricCard
                 label="THRESHOLD"
-                value={prediction?.threshold ? prediction.threshold.toFixed(2) : '0.20'}
+                value={prediction?.threshold.toFixed(2) ?? '—'}
                 variant="default"
                 sublabel="Binarization cutoff"
               />
               <MetricCard
                 label="MIN. AREA (PX)"
-                value={prediction?.min_area ?? 10}
+                value={prediction?.min_area ?? '—'}
                 variant="default"
                 sublabel="Spatial filter"
               />
               <MetricCard
                 label="INFERENCE TIME"
-                value={prediction?.inference_time ? `${prediction.inference_time.toFixed(2)} s` : '0.18 s'}
+                value={prediction ? `${prediction.inference_time.toFixed(2)} s` : '—'}
                 variant="success"
                 sublabel="Hardware latency"
               />
